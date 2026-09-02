@@ -5,6 +5,13 @@ from app.main import app
 client = TestClient(app)
 
 
+def test_index_serves_the_frontend():
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+    assert "Chatbot Security" in resp.text
+
+
 def test_insecure_chat_returns_raw_retrieval_with_no_analysis():
     resp = client.post("/chat", json={"message": "What are your support hours?"})
     assert resp.status_code == 200
