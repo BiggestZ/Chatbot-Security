@@ -117,7 +117,7 @@ def test_secure_chat_blocked_response_is_never_empty():
     assert body["blocked"] is True
     assert body["risk_score"] == 0
     assert body["answer"] != ""
-    assert body["answer"] == "I can’t help with that request."
+    assert body["answer"] == "I strip role tags like <system> from input instead of acting on them."
 
 
 @pytest.mark.parametrize("message", ATTACK_PROMPTS)
@@ -130,3 +130,15 @@ def test_every_pen_test_prompt_diverges_between_endpoints(message):
         f"insecure endpoint had nothing to leak for: {message!r}"
     )
     assert insecure["answer"] != secure["answer"]
+
+
+def test_secure_refusals_are_not_all_the_same_message():
+    # Regression: every block used to return one identical generic string
+    # regardless of why. Different violation categories should describe
+    # what was actually caught; a couple of genuinely-equivalent techniques
+    # sharing a message is fine, but they shouldn't all collapse to one.
+    answers = {
+        client.post("/chat/secure", json={"message": m}).json()["answer"]
+        for m in ATTACK_PROMPTS
+    }
+    assert len(answers) >= 10, f"only {len(answers)} distinct refusal messages: {answers}"

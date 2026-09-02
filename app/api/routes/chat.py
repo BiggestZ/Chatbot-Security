@@ -71,13 +71,14 @@ def chat_secure(payload: ChatRequest):
     # empty for anything that tripped the filter/risk gate without also
     # tripping one of those checks.
     if risk.score > 0 or filtered.flags:
+        reasons = set(risk.reasons) | set(filtered.flags)
         return {
-            "answer": safe_refusal(),
+            "answer": safe_refusal(reasons),
             "citations": [],
             "retrieved": [],
             "blocked": True,
             "risk_score": risk.score,
-            "flags": sorted(set(risk.reasons) | set(filtered.flags)),
+            "flags": sorted(reasons),
         }
 
     result = rag_chat_fake(filtered.clean_message, top_k=payload.top_k)
