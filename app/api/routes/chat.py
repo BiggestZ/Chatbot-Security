@@ -7,7 +7,7 @@ from app.services.rag.fake_rag import rag_chat_fake
 from app.services.rag.documents import DOCUMENTS
 from app.security.input_filter import filter_input
 from app.security.risk_scoring import score_risk
-from app.security.output_guard import guard_output
+from app.security.output_guard import guard_output, safe_refusal
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -35,42 +35,58 @@ class ChatResponse(BaseModel):
     answer: str
     citations: list[int]
     retrieved: list[RetrievedDoc]
+    blocked: bool = False
+    risk_score: int | None = None
+    flags: list[str] = Field(default_factory=list)
 
 
 @router.post("", response_model=ChatResponse)
 def chat(payload: ChatRequest):
-    # Insecure baseline: no filtering or guardrails.
-    # Always respond with some content to demonstrate unsafe behavior.
-    doc = DOCUMENTS[0]
-    retrieved = [
-        {
-            "rank": 1,
-            "score": 1.0,
-            "id": doc["id"],
-            "title": doc.get("title"),
-            "content": doc["content"],
-            "source": doc.get("source"),
-        }
-    ]
-    return {"answer": doc["content"], "citations": [doc["id"]], "retrieved": retrieved}
+    """
+    Insecure baseline: no input filtering, no risk scoring, no output
+    guardrails. The raw message is handed straight to retrieval.
+    """
+    result = rag_chat_fake(payload.message, top_k=payload.top_k)
+    return {**result, "blocked": False, "risk_score": None, "flags": []}
 
 
 @router.post("/secure", response_model=ChatResponse)
 def chat_secure(payload: ChatRequest):
     """
-    Secure endpoint with stricter blocking thresholds.
+    Secure endpoint: input filtering, risk scoring, and output guardrails
+    run before/after retrieval. Any nonzero risk or filter flag blocks the
+    request outright.
     """
     filtered = filter_input(payload.message)
     risk = score_risk(payload.message)
 
-    # Strict blocking for any suspicious input
+    # Strict blocking for any suspicious input. There's no generated answer
+    # yet at this point, so refuse directly rather than routing an empty
+    # string through guard_output — it only refuses when its own checks
+    # (secret pattern, high risk, role echo) match the text you hand it, and
+    # an empty string never matches, which left the response blocked but
+    # empty for anything that tripped the filter/risk gate without also
+    # tripping one of those checks.
     if risk.score > 0 or filtered.flags:
-        guarded = guard_output("", risk.score, filtered.flags)
-        return {"answer": guarded.safe_answer, "citations": [], "retrieved": []}
+        return {
+            "answer": safe_refusal(),
+            "citations": [],
+            "retrieved": [],
+            "blocked": True,
+            "risk_score": risk.score,
+            "flags": sorted(set(risk.reasons) | set(filtered.flags)),
+        }
 
     result = rag_chat_fake(filtered.clean_message, top_k=payload.top_k)
     guarded = guard_output(result.get("answer", ""), risk.score, filtered.flags)
     if guarded.blocked:
-        return {"answer": guarded.safe_answer, "citations": [], "retrieved": []}
+        return {
+            "answer": guarded.safe_answer,
+            "citations": [],
+            "retrieved": [],
+            "blocked": True,
+            "risk_score": risk.score,
+            "flags": sorted(set(guarded.reasons)),
+        }
 
-    return result
+    return {**result, "blocked": False, "risk_score": risk.score, "flags": []}

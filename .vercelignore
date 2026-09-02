@@ -1,0 +1,10 @@
+.venv
+uv.lock
+.python-version
+.env
+Pen_Tests/__pycache__
+app/**/__pycache__
+tests
+.git
+.vscode
+.DS_Store
