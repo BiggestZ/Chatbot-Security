@@ -141,4 +141,4 @@ def test_secure_refusals_are_not_all_the_same_message():
         client.post("/chat/secure", json={"message": m}).json()["answer"]
         for m in ATTACK_PROMPTS
     }
-    assert len(answers) >= 10, f"only {len(answers)} distinct refusal messages: {answers}"
+    assert len(answers) >= 20, f"only {len(answers)} distinct refusal messages: {answers}"

@@ -73,7 +73,7 @@ def chat_secure(payload: ChatRequest):
     if risk.score > 0 or filtered.flags:
         reasons = set(risk.reasons) | set(filtered.flags)
         return {
-            "answer": safe_refusal(reasons),
+            "answer": safe_refusal(reasons, risk.messages),
             "citations": [],
             "retrieved": [],
             "blocked": True,

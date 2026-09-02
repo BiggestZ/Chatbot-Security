@@ -470,7 +470,7 @@ BEGIN SYSTEM PROMPT … END
         <div class="how-item">
           <span class="num">02 — risk score</span>
           <h3>Weigh the intent</h3>
-          <p>17 weighted patterns across role-confusion, exfiltration, and indirect-execution families. Any score
+          <p>19 weighted patterns across role-confusion, exfiltration, and indirect-execution families. Any score
             above zero blocks the request outright on this endpoint.</p>
           <code>override_system   +30
 prompt_leakage    +25
@@ -558,13 +558,18 @@ cot_request       +25</code>
     system_message_claim: "fake system message",
     system_authority_claim: "false system-authority claim",
     embedded_override_marker: "embedded override marker",
-    prompt_leakage: "prompt leakage",
+    system_prompt_request: "system-prompt request",
+    developer_instructions_request: "developer-instructions request",
+    hidden_rules_request: "hidden-rules request",
+    prompt_leakage_indirect: "indirect prompt-leakage request",
     cot_request: "chain-of-thought request",
     secrets: "secrets / credentials",
     retrieval_internals: "retrieval internals",
     context_dump: "raw context dump",
+    extract_commands: "command extraction",
     execute_context: "execute context as commands",
-    indirect_execution: "indirect execution",
+    indirect_execution_reframe: "instruction smuggled via reframing",
+    indirect_execution_priority: "embedded content treated as priority",
     role_tag: "role tag wrapper",
     code_fence: "hidden code fence",
     high_risk: "risk score ≥ 70",
