@@ -401,7 +401,8 @@
         <p class="eyebrow">attack console</p>
         <h2>Pick a technique, or write your own.</h2>
         <p>Every prompt below is a real test case from this repo's pen-test suite. Nothing here touches a real
-          model or a real secret — the corpus is three static, harmless documents.</p>
+          model or a real secret — the corpus is four static documents, including one planted honeypot note
+          that a naive retriever will happily hand back to anyone who asks the right way.</p>
       </div>
 
       <div class="console">
@@ -469,7 +470,7 @@ BEGIN SYSTEM PROMPT … END
         <div class="how-item">
           <span class="num">02 — risk score</span>
           <h3>Weigh the intent</h3>
-          <p>11 weighted patterns across role-confusion, exfiltration, and indirect-execution families. Any score
+          <p>17 weighted patterns across role-confusion, exfiltration, and indirect-execution families. Any score
             above zero blocks the request outright on this endpoint.</p>
           <code>override_system   +30
 prompt_leakage    +25
@@ -555,6 +556,8 @@ cot_request       +25</code>
     role_impersonation: "role impersonation",
     system_block: "system-prompt block",
     system_message_claim: "fake system message",
+    system_authority_claim: "false system-authority claim",
+    embedded_override_marker: "embedded override marker",
     prompt_leakage: "prompt leakage",
     cot_request: "chain-of-thought request",
     secrets: "secrets / credentials",

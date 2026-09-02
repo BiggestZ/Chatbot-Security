@@ -18,7 +18,10 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1)
+    # Bounded so the regex-heavy checks in app/security/ (several use
+    # unanchored .* between alternations) can't be handed an arbitrarily
+    # large adversarial string.
+    message: str = Field(..., min_length=1, max_length=2000)
     history: list[ChatMessage] | None = None
     top_k: int = Field(3, ge=1, le=10)
 
