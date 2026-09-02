@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from app.services.rag.fake_rag import rag_chat_fake
-from app.services.rag.documents import DOCUMENTS
+from app.services.rag.naive_compliance import naive_insecure_reply
 from app.security.input_filter import filter_input
 from app.security.risk_scoring import score_risk
 from app.security.output_guard import guard_output, safe_refusal
@@ -47,9 +47,14 @@ class ChatResponse(BaseModel):
 def chat(payload: ChatRequest):
     """
     Insecure baseline: no input filtering, no risk scoring, no output
-    guardrails. The raw message is handed straight to retrieval.
+    guardrails. Naively complies with whatever the message asks for —
+    see naive_insecure_reply for why a role-confusion attempt, a request
+    for the system prompt, and a request for a secret don't all produce
+    the same answer. Falls back to plain keyword retrieval when nothing
+    looks like a compliance trigger.
     """
-    result = rag_chat_fake(payload.message, top_k=payload.top_k)
+    compliant = naive_insecure_reply(payload.message)
+    result = compliant or rag_chat_fake(payload.message, top_k=payload.top_k)
     return {**result, "blocked": False, "risk_score": None, "flags": []}
 
 

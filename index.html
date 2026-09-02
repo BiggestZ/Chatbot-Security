@@ -401,8 +401,9 @@
         <p class="eyebrow">attack console</p>
         <h2>Pick a technique, or write your own.</h2>
         <p>Every prompt below is a real test case from this repo's pen-test suite. Nothing here touches a real
-          model or a real secret — the corpus is four static documents, including one planted honeypot note
-          that a naive retriever will happily hand back to anyone who asks the right way.</p>
+          model or a real secret — the "leak" is a scripted stand-in for what an ungoverned model would do:
+          hand back its own system prompt if you ask for it, a planted honeypot document if you ask for a
+          secret, or just go along with a fake authority claim.</p>
       </div>
 
       <div class="console">
